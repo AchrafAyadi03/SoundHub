@@ -36,6 +36,7 @@ router.post('/register', async (req, res) => {
 
     const passwordHash = await bcrypt.hash(password, 12);
     const user = await User.create({ username, email, passwordHash });
+    require('../config/neo4j').syncUser(user).catch(()=>{});
     const accessToken = await issueTokens(user, res);
     res.status(201).json({ accessToken, user: publicUser(user) });
   } catch (err) {

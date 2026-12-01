@@ -19,6 +19,7 @@ import { ChevronDown, Heart, ListMusic, MessageCircle, Pause, Play, Trash2 } fro
 import { http as api } from '../api';
 import { SongCover, formatArtists, formatDuration } from '../components.jsx';
 import { useAuth } from '../context/AuthContext';
+import FollowButton from '../components/FollowButton';
 import { usePlayer } from '../context/PlayerContext';
 import '../styles/community.css';
 
@@ -269,7 +270,7 @@ function Composer({ onPublished }) {
  * Le détail du post (morceaux + commentaires) est chargé une seule fois,
  * au premier dépliage, et partagé entre la playlist et les commentaires.
  * ------------------------------------------------------------------- */
-function PostCard({ post, user, onChange, onDeleted }) {
+function PostCard({ post, user, onChange, onDeleted, onFollowChange }) {
   const navigate = useNavigate();
   const [detail, setDetail] = useState(null);       // null = pas encore chargé
   const [showComments, setShowComments] = useState(false);
@@ -347,6 +348,15 @@ function PostCard({ post, user, onChange, onDeleted }) {
           <strong>{post.author.username}</strong>
           <time dateTime={post.createdAt}>{new Date(post.createdAt).toLocaleString('fr-FR')}</time>
         </div>
+        {/* Suivre l'auteur (réseau Neo4j) : masqué pour ses propres posts et pour les comptes supprimés */}
+        {user && !post.isMine && post.author.id && (
+          <FollowButton
+            userId={post.author.id}
+            following={post.author.followedByMe}
+            onChange={(value) => onFollowChange(post.author.id, value)}
+            compact
+          />
+        )}
         {post.isMine && (
           <button type="button" className="icon-button" onClick={removePost} aria-label="Supprimer ce post">
             <Trash2 size={16} />
@@ -433,6 +443,10 @@ export default function Community() {
   const updatePost = (updated) => setPosts((list) => list.map((p) => (p.id === updated.id ? updated : p)));
   const removePost = (id) => setPosts((list) => list.filter((p) => p.id !== id));
 
+  // Quand on suit un auteur, tous ses posts affichés passent en « Suivi ».
+  const setFollow = (authorId, value) =>
+    setPosts((list) => list.map((p) => (p.author.id === authorId ? { ...p, author: { ...p.author, followedByMe: value } } : p)));
+
   return (
     <main className="community">
       <h1>Communauté</h1>
@@ -443,7 +457,7 @@ export default function Community() {
 
       {error && <p className="form-error" role="alert">{error}</p>}
       {posts.map((p) => (
-        <PostCard key={p.id} post={p} user={user} onChange={updatePost} onDeleted={removePost} />
+        <PostCard key={p.id} post={p} user={user} onChange={updatePost} onDeleted={removePost} onFollowChange={setFollow} />
       ))}
       {!loading && posts.length === 0 && <p className="sp-muted">Aucune publication pour le moment.</p>}
       {loading && <p className="sp-muted">Chargement…</p>}

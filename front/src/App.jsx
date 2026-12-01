@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Disc3, Heart, Home, Library, ListMusic, Search, UserRound, Users } from 'lucide-react';
+import { Disc3, Heart, Home, Library, ListMusic, Search, UserPlus, UserRound, Users } from 'lucide-react';
 import { api } from './api.js';
 import { Avatar, Toast } from './components.jsx';
 import { PlayerProvider, usePlayer } from './context/PlayerContext.jsx';
@@ -17,6 +17,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Community from './pages/Community';
 import MyPlaylists from './pages/MyPlaylists';
+import People from './pages/People';
 import ProfileHub from './pages/Profile.jsx';
 import LikedSongs from './pages/LikedSongs.jsx';
 import PlaylistPicker from './components/PlaylistPicker';
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { id: 'home', label: 'Accueil', icon: Home },
   { id: 'catalogue', label: 'Catalogue', icon: Library },
   { id: 'community', label: 'Communauté', icon: Users },
+  { id: 'people', label: 'Mon réseau', icon: UserPlus },
   { id: 'playlists', label: 'Mes playlists', icon: ListMusic },
   { id: 'liked', label: 'Titres likés', icon: Heart },
   { id: 'profile', label: 'Profil', icon: UserRound },
@@ -34,6 +36,7 @@ const NAV_ITEMS = [
 
 const PAGE_ROUTES = {
   community: '/community',
+  people: '/people',
   playlists: '/playlists',
   liked: '/liked',
   profile: '/profile',
@@ -41,7 +44,7 @@ const PAGE_ROUTES = {
 const ROUTE_PAGES = Object.fromEntries(Object.entries(PAGE_ROUTES).map(([page, path]) => [path, page]));
 
 const PAGE_LABELS = {
-  home: 'Accueil', catalogue: 'Catalogue', community: 'Communauté',
+  home: 'Accueil', catalogue: 'Catalogue', community: 'Communauté', people: 'Mon réseau',
   playlists: 'Mes playlists', liked: 'Titres likés', profile: 'Profil',
 };
 
@@ -155,6 +158,9 @@ function AppShell({ activeUserId, search, setSearch, page, setPage, toast, setTo
           {page === 'home' && <HomePage userId={activeUserId.trim()} onEvent={recordEvent} onNavigate={goTo} />}
           {page === 'catalogue' && <Catalogue query={search} onQueryChange={setSearch} onEvent={recordEvent} />}
           {page === 'community' && <Community />}
+          {page === 'people' && (
+            <ProtectedRoute><People /></ProtectedRoute>
+          )}
           {page === 'playlists' && (
             <ProtectedRoute><MyPlaylists /></ProtectedRoute>
           )}

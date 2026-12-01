@@ -1,0 +1,101 @@
+/* =====================================================================
+ * src/components/social.css : bouton « Suivre » et page « Mon réseau »
+ * ---------------------------------------------------------------------
+ * Utilise tes variables CSS (--accent, --surface, --text, --text-muted)
+ * si elles existent, sinon un thème sombre à accent vert.
+ * ===================================================================== */
+
+/* ----- Bouton Suivre / Suivi ----- */
+.follow-wrap { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.follow-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  box-sizing: border-box; min-height: 0; margin: 0;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--text, #fff);
+  background: transparent;
+  color: var(--text, #fff);
+  font: inherit; font-size: 13px; font-weight: 700; line-height: 1;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.follow-btn:hover:not(:disabled) { transform: scale(1.04); }
+.follow-btn:disabled { opacity: 0.6; cursor: progress; }
+.follow-btn.is-compact { padding: 5px 12px; font-size: 12px; }
+
+/* État « Suivi » : plein, couleur d'accent ; au survol : rouge « Ne plus suivre ». */
+.follow-btn.is-following {
+  background: var(--accent, #1db954);
+  border-color: var(--accent, #1db954);
+  color: #000;
+}
+.follow-label-hover { display: none; }
+.follow-btn.is-following:hover:not(:disabled) {
+  background: transparent; border-color: #f15e6c; color: #f15e6c;
+}
+.follow-btn.is-following:hover:not(:disabled) .follow-label { display: none; }
+.follow-btn.is-following:hover:not(:disabled) .follow-label-hover { display: inline; }
+.follow-error { font-size: 11px; color: #f15e6c; max-width: 180px; text-align: right; }
+
+/* ----- Page « Mon réseau » ----- */
+.people {
+  --p-accent: var(--accent, #1db954);
+  --p-surface: var(--surface, #181818);
+  --p-surface-2: var(--surface-2, #242424);
+  --p-text: var(--text, #fff);
+  --p-muted: var(--text-muted, #b3b3b3);
+  max-width: 760px; margin: 0 auto; padding: 24px 16px 120px;
+  color: var(--p-text);
+}
+.people-head { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.people-head h1 { margin: 0; font-size: clamp(24px, 5vw, 34px); }
+.people-stats { display: flex; gap: 20px; margin: 0; padding: 0; list-style: none; color: var(--p-muted); font-size: 14px; }
+.people-stats strong { display: block; color: var(--p-text); font-size: 20px; }
+
+.people-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.people-tabs button {
+  box-sizing: border-box; min-height: 0; margin: 0;
+  padding: 8px 16px; border-radius: 999px; border: 0;
+  background: var(--p-surface-2); color: var(--p-text);
+  font: inherit; font-size: 14px; cursor: pointer;
+}
+.people-tabs button:hover { background: rgba(255, 255, 255, 0.14); }
+.people-tabs button.is-active { background: var(--p-accent); color: #000; font-weight: 700; }
+
+.people-search { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.people-search input, .people-search select {
+  background: var(--p-surface-2); color: var(--p-text);
+  border: 1px solid transparent; border-radius: 8px; padding: 10px 12px; font: inherit;
+}
+.people-search input { flex: 1; min-width: 180px; }
+.people-search input:focus { outline: none; border-color: var(--p-accent); }
+
+.people-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.user-row {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--p-surface); border-radius: 12px; padding: 12px 14px;
+}
+.user-row .avatar {
+  flex: none; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--p-accent); color: #000; font-weight: 800; font-size: 18px;
+  overflow: hidden;
+}
+.user-row .avatar img { width: 100%; height: 100%; object-fit: cover; }
+.user-info { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.user-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-info small { color: var(--p-muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-path { color: var(--p-accent); }
+.user-row .link-btn {
+  background: transparent; border: 0; padding: 4px 6px; margin: 0; min-height: 0;
+  color: var(--p-muted); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer;
+}
+.user-row .link-btn:hover { color: var(--p-text); }
+
+.people-empty, .people-hint { color: var(--p-muted); font-size: 14px; margin: 12px 0; }
+.people-error { color: #f15e6c; font-size: 14px; }
+
+@media (max-width: 560px) {
+  .user-row { flex-wrap: wrap; }
+  .user-row .follow-wrap { margin-left: auto; }
+}

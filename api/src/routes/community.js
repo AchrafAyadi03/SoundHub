@@ -18,6 +18,7 @@ const Post = require('../models/Post');
 const Playlist = require('../models/Playlist');
 const redis = require('../config/redis');
 const { auth, optionalAuth } = require('../middleware/auth');
+const { followingAmong } = require('../config/neo4j'); // réseau social (Neo4j)
 
 /* ---------------------------------------------------------------------
  * RÉSOLUTION DES MORCEAUX (catalogue CSV)
@@ -73,8 +74,10 @@ const trackOf = (t) => ({
  *   - Fil (withComments = false) : playlist avec 4 morceaux d'aperçu
  *     (previewTracks), pour la mosaïque de pochettes façon Spotify.
  *   - Détail (withComments = true) : playlist avec TOUS ses morceaux (tracks),
- *     plus les commentaires ; chargé quand l'utilisateur déplie la carte. */
-function formatPost(p, viewer, withComments = false) {
+ *     plus les commentaires ; chargé quand l'utilisateur déplie la carte.
+ * `followed` (facultatif) : ensemble des auteurs que le visiteur suit déjà,
+ * pour afficher « Suivi » ou « Suivre » à côté de chaque auteur. */
+function formatPost(p, viewer, withComments = false, followed = null) {
   const viewerId = viewer ? viewer.sub : null;
   const pl = p.playlist && p.playlist.visibility !== 'private' ? p.playlist : null;
 
@@ -83,8 +86,13 @@ function formatPost(p, viewer, withComments = false) {
     type: p.type,
     content: p.content || '',
     author: p.author
-      ? { id: String(p.author._id), username: p.author.username, avatarUrl: p.author.avatarUrl || null }
-      : { id: null, username: 'Utilisateur supprimé', avatarUrl: null },
+      ? {
+          id: String(p.author._id),
+          username: p.author.username,
+          avatarUrl: p.author.avatarUrl || null,
+          followedByMe: followed ? followed.has(String(p.author._id)) : false,
+        }
+      : { id: null, username: 'Utilisateur supprimé', avatarUrl: null, followedByMe: false },
     playlist: pl
       ? {
           id: pl._id,
@@ -146,7 +154,9 @@ router.get('/', optionalAuth, asyncH(async (req, res) => {
       .lean(),
     Post.countDocuments(filter),
   ]);
-  res.json({ page, limit, total, items: items.map((p) => formatPost(p, req.user)) });
+  // Une seule requête Neo4j pour savoir quels auteurs de la page sont déjà suivis.
+  const followed = await followingAmong(req.user && req.user.sub, items.map((p) => p.author && p.author._id));
+  res.json({ page, limit, total, items: items.map((p) => formatPost(p, req.user, false, followed)) });
 }));
 
 /* ---------------------------------------------------------------------

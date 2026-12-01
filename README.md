@@ -33,6 +33,23 @@ cd api && npm install && npm start       # http://localhost:3001/api/health
 cd front && npm install && npm run dev   # http://localhost:5173
 ```
 
+### Utilisateurs de démonstration (MongoDB + Neo4j)
+
+Après avoir configuré `MONGO_URI`, `NEO4J_URI`, `NEO4J_USERNAME` et
+`NEO4J_PASSWORD` dans `api/.env`, lancez depuis la racine du dépôt :
+
+```bash
+cd api
+node src/scripts/seedDemoUsers.js
+```
+
+Le script lit `imports/users.csv`, ajoute uniquement les comptes absents de
+MongoDB et synchronise ces utilisateurs dans Neo4j avec un petit réseau
+déterministe de relations `FOLLOWS`. Il est réexécutable : il ne supprime ni
+n'écrase les comptes et les relations existants. Pour permettre la connexion
+des nouveaux comptes, définissez `DEMO_USERS_PASSWORD` dans `api/.env` avant
+le lancement ; sinon, un mot de passe aléatoire non récupérable est utilisé.
+
 ### Sources audio locales
 
 Le lecteur `TrackPlayer` interroge automatiquement `/api/media/:songId`. Pour

@@ -563,7 +563,13 @@ app.use((err, req, res, next) => {
   }
   res.status(500).json({ error: err.message });
 });
+/* ---------------------------------------------------------------------
+    Sociale 
+* ------------------------------------------------------------------- */
 
+const { ensureSchema } = require('./src/config/neo4j');
+ensureSchema();
+app.use('/api/social', require('./src/routes/social'));
 /* ---------------------------------------------------------------------
  * 26. DÉMARRAGE DU SERVEUR
  * Cas d'utilisation : ouvrir le port d'écoute pour recevoir les requêtes
